@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scalable Status prototype</title>
+<meta name="claude:search" content="A clickable phone prototype of a concept feature called Scalable Status for a German online broker app. You upload sample documents to see a pre-submit document check, follow an account-opening tracker and a withdrawal tracker, and chat with an assistant that reads the case and hands over to a human specialist. It looks like a banking app inside a phone frame beside a demo script. Also called a product prototype, fintech app mockup or case study demo.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: phone prototype on the left, demo script and design notes on the right. */
+:root{
+  --bg:#EEF1F7; --surface:#FFFFFF; --ink:#0B1B3A; --muted:#566684; --line:#DCE2EE;
+  --accent:#2F5BEA; --accent-soft:#E7EDFE; --ok:#14833B; --ok-soft:#E3F5EA;
+  --warn:#9A5B00; --warn-soft:#FFF4D9; --bad:#B42318; --bad-soft:#FDE8E6; --navy:#0B1B3A;
+  --font:'Plus Jakarta Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0A1020; --surface:#111A30; --ink:#EAF0FF; --muted:#9DABC9; --line:#24304F;
+  --accent:#7E9BFF; --accent-soft:#1B2955; --ok:#4ADE80; --ok-soft:#10301F;
+  --warn:#FBBF24; --warn-soft:#3A2D0B; --bad:#FF8A80; --bad-soft:#3F1714; --navy:#EAF0FF; color-scheme:dark;}}
+:root[data-theme="dark"]{
+  --bg:#0A1020; --surface:#111A30; --ink:#EAF0FF; --muted:#9DABC9; --line:#24304F;
+  --accent:#7E9BFF; --accent-soft:#1B2955; --ok:#4ADE80; --ok-soft:#10301F;
+  --warn:#FBBF24; --warn-soft:#3A2D0B; --bad:#FF8A80; --bad-soft:#3F1714; --navy:#EAF0FF; color-scheme:dark;}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--font);font-size:15px;line-height:1.5}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+h1,h2,h3,p{margin:0;text-wrap:balance}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.wrap{max-width:1120px;margin:0 auto;padding:24px 16px 48px;display:grid;grid-template-columns:minmax(0,400px) minmax(0,1fr);gap:40px;align-items:start}
+.phone{position:sticky;top:16px;height:min(800px,calc(100vh - 32px));min-height:640px;background:var(--surface);border:1px solid var(--line);border-radius:44px;box-shadow:0 20px 50px rgba(11,27,58,.14);display:flex;flex-direction:column;overflow:hidden}
+.status{display:flex;justify-content:space-between;padding:14px 28px 4px;font-size:13px;font-weight:700}
+.screen{flex:1;overflow-y:auto;padding:12px 20px 20px;min-height:0}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line);background:var(--surface)}
+.tab{border:0;background:none;padding:10px 4px 14px;font-size:12px;font-weight:600;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:4px}
+.tab svg{width:22px;height:22px}
+.tab[aria-selected="true"]{color:var(--accent)}
+.eyebrow{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.title{font-size:28px;font-weight:800;line-height:1.15;margin:6px 0 4px}
+.sub{color:var(--muted)}
+.bar{display:flex;gap:6px;margin:16px 0 4px}
+.bar i{flex:1;height:8px;border-radius:4px;background:var(--line)}
+.bar i.done{background:var(--ok)} .bar i.now{background:var(--accent)}
+.stepn{text-align:right;font-size:13px;font-weight:600;color:var(--muted)}
+.card{background:var(--bg);border-radius:20px;padding:16px;margin-top:14px}
+.card.plain{background:var(--surface);border:1px solid var(--line)}
+.tl{list-style:none;margin:0;padding:0}
+.tl li{position:relative;display:grid;grid-template-columns:28px 1fr auto;gap:0 10px;padding-bottom:18px}
+.tl li:last-child{padding-bottom:0}
+.tl li::before{content:"";position:absolute;left:13px;top:26px;bottom:-2px;width:2px;background:var(--line)}
+.tl li:last-child::before{display:none}
+.dot{width:24px;height:24px;border-radius:50%;border:2px solid var(--line);background:var(--surface);display:grid;place-items:center;margin-top:1px}
+.dot svg{width:14px;height:14px}
+li.done .dot{background:var(--ok);border-color:var(--ok);color:#fff}
+li.now .dot{background:var(--accent);border-color:var(--accent);box-shadow:0 0 0 5px var(--accent-soft)}
+li.now .dot::after{content:"";width:8px;height:8px;border-radius:50%;background:#fff}
+.tl b{display:block;font-size:16px;font-weight:700}
+li.todo b{color:var(--muted);font-weight:600}
+.tl small{color:var(--muted);font-size:13px}
+.pill{display:inline-block;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:700;background:var(--accent-soft);color:var(--accent);white-space:nowrap}
+.pill.ok{background:var(--ok-soft);color:var(--ok)} .pill.warn{background:var(--warn-soft);color:var(--warn)} .pill.bad{background:var(--bad-soft);color:var(--bad)}
+.btn{display:block;width:100%;border:0;border-radius:999px;padding:14px 18px;font-weight:700;font-size:16px;background:var(--navy);color:var(--surface);margin-top:14px}
+.btn.alt{background:var(--surface);color:var(--ink);border:1.5px solid var(--line)}
+.btn.sm{display:inline-block;width:auto;padding:9px 16px;font-size:14px;margin-top:10px}
+.btn[disabled]{opacity:.4;cursor:not-allowed}
+.link{border:0;background:none;color:var(--accent);font-weight:700;padding:10px 0;display:block;margin:6px auto 0}
+.checks{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:8px}
+.checks li{display:flex;gap:10px;align-items:center;font-weight:500}
+.ic{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;flex:none;color:#fff;font-size:12px;font-weight:800}
+.ic.ok{background:var(--ok)} .ic.warn{background:#D98A00} .ic.bad{background:var(--bad)} .ic.wait{background:var(--line);color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.chip{border:1.5px solid var(--line);background:var(--surface);border-radius:999px;padding:8px 12px;font-size:13px;font-weight:600}
+.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+.guide{font-size:13px;color:var(--muted);background:var(--bg);border-radius:14px;padding:10px 12px}
+.files{display:grid;gap:8px;margin-top:10px}
+.file{display:flex;gap:12px;align-items:center;text-align:left;border:1.5px dashed var(--line);background:var(--surface);border-radius:16px;padding:10px 12px;width:100%}
+.file:hover{border-color:var(--accent)}
+.file span{display:block;font-size:12px;color:var(--muted)}
+.file b{font-size:14px}
+.result{border-radius:18px;padding:14px;margin-top:14px;border:1.5px solid var(--line)}
+.result.warn{background:var(--warn-soft);border-color:#D98A00}
+.result.bad{background:var(--bad-soft);border-color:var(--bad)}
+.result.ok{background:var(--ok-soft);border-color:var(--ok)}
+.result h3{font-size:16px;margin-bottom:2px}
+.amount{font-size:36px;font-weight:800;margin:6px 0 2px;font-variant-numeric:tabular-nums}
+.why{width:100%;text-align:left;border:0;background:none;font-weight:700;padding:0;display:flex;justify-content:space-between}
+.chat{display:flex;flex-direction:column;gap:10px;margin-top:12px}
+.msg{max-width:88%;padding:10px 14px;border-radius:18px;white-space:pre-wrap;overflow-wrap:anywhere}
+.msg.bot{background:var(--bg);align-self:flex-start}
+.msg.me{background:var(--accent);color:#fff;align-self:flex-end}
+.src{font-size:11.5px;color:var(--muted);align-self:flex-start;margin:-6px 0 0 6px}
+.quick{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.composer{display:flex;gap:8px;padding:10px 16px 8px;border-top:1px solid var(--line)}
+.composer[hidden]{display:none}
+.composer input{flex:1;min-width:0;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:11px 16px;font:inherit}
+.composer button{border:0;border-radius:999px;background:var(--accent);color:#fff;font-weight:700;padding:0 18px}
+.case{border:1.5px solid var(--line);border-radius:20px;padding:14px;margin-top:14px}
+.case ul{margin:8px 0 0;padding-left:18px;color:var(--muted);font-size:13px}
+.toast{position:absolute;left:50%;bottom:92px;transform:translateX(-50%);background:var(--navy);color:var(--surface);padding:10px 16px;border-radius:999px;font-size:13px;font-weight:600;max-width:90%}
+.phone{position:sticky}
+.notes h2{font-size:26px;font-weight:800;line-height:1.2}
+.notes h3{font-size:16px;font-weight:800;margin:26px 0 8px}
+.notes p,.notes li{color:var(--muted)}
+.notes ol,.notes ul{padding-left:20px;margin:0}
+.notes li{margin:6px 0}
+.notes b{color:var(--ink)}
+.demo{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:16px;margin-top:18px}
+.demo .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.demo .btn{margin:0}
+.flag{display:inline-block;font-size:12px;font-weight:700;border:1.5px solid var(--warn);color:var(--warn);border-radius:999px;padding:3px 10px;margin-bottom:12px}
+.fine{font-size:12.5px;margin-top:26px}
+@media (max-width:900px){
+  .wrap{grid-template-columns:1fr;gap:24px;padding:0 0 40px}
+  .phone{position:relative;top:0;height:calc(100vh - 8px);min-height:600px;border-radius:0;border-width:0 0 1px;box-shadow:none}
+  .notes{padding:0 16px}
+}
+</style>
+
+<div class="wrap">
+  <div class="phone" id="phone" role="application" aria-label="Scalable Status prototype">
+    <div class="status"><span>9:41</span><span>Concept</span></div>
+    <div class="screen" id="screen"></div>
+    <form class="composer" id="composer" hidden>
+      <input id="chat-input" type="text" autocomplete="off" placeholder="Write a message" aria-label="Write a message">
+      <button type="submit">Send</button>
+    </form>
+    <nav class="tabs" id="tabs" role="tablist" aria-label="Prototype sections"></nav>
+  </div>
+
+  <aside class="notes">
+    <span class="flag">Concept prototype, not an official Scalable Capital product</span>
+    <h2>Scalable Status: what a waiting client sees</h2>
+    <p style="margin-top:8px;max-width:60ch">A working version of the flow from the product breakdown. The case data, dates and the reference number are made up. The document check applies simple rules to four sample files. On this page the help chat uses simple rules. The claude.ai version of the prototype answers with Claude.</p>
+
+    <div class="demo">
+      <b>Walk through it in two minutes</b>
+      <ol style="margin-top:8px">
+        <li>Open <b>Check</b> and add the file with the short name. The check names the exact mismatch.</li>
+        <li>Add the file with the full name, then submit. The <b>Status</b> tab moves to review with an expected date.</li>
+        <li>Open <b>Withdrawal</b> and read why the wait exists.</li>
+        <li>Open <b>Help</b>, ask where your withdrawal is, then say it is late. A specialist gets the whole case.</li>
+      </ol>
+      <div class="row">
+        <button class="btn alt sm" id="adv-onb" type="button">Move onboarding forward</button>
+        <button class="btn alt sm" id="adv-wd" type="button">Move withdrawal forward</button>
+        <button class="btn alt sm" id="reset" type="button">Start over</button>
+      </div>
+      <p class="fine" style="margin-top:10px">These buttons stand in for Scalable's back office, so you can see each state.</p>
+    </div>
+
+    <h3>Design choices</h3>
+    <ul>
+      <li><b>Real states only.</b> Every step shown is a step that happened. There are no invented delays or fake progress.</li>
+      <li><b>One owner and one date.</b> Each wait names who has it and when to expect the next change.</li>
+      <li><b>Checks before submit.</b> The phone catches a name that does not match the ID before a reviewer does.</li>
+      <li><b>Help that knows the case.</b> The assistant answers from the client's own case data and hands over to a person with the history attached.</li>
+    </ul>
+
+    <h3>What a production version needs</h3>
+    <ul>
+      <li>Status events from the verification vendor and partner banks.</li>
+      <li>Document reading with a vision model, tested against Scalable's own acceptance rules.</li>
+      <li>Legal review of every status and rejection wording, per market.</li>
+      <li>Read-only access to the case for the assistant, with each handoff logged.</li>
+    </ul>
+    <p class="fine">Concept by Meet Shah, written as a working sample for the Working Student Product Management application. Built from public information only. The 90 day document rule and the [SLA] placeholder are illustrative.</p>
+  </aside>
+</div>
+
+<script>
+(function(){
+  var TODAY = new Date('2026-12-16T09:00:00');
+  var ID_NAME = 'Meet Shah';
+  var SAMPLES = [
+    {id:'a', file:'Meldebescheinigung_M_Shah.pdf', label:'Registration certificate, name as M. Shah', name:'M. Shah', address:true, issued:'2026-12-12', readable:true},
+    {id:'b', file:'Meldebescheinigung_Meet_Shah.pdf', label:'Registration certificate, full name', name:'Meet Shah', address:true, issued:'2026-12-12', readable:true},
+    {id:'c', file:'Stromrechnung_Okt_2025.pdf', label:'Utility bill from October 2025', name:'Meet Shah', address:true, issued:'2025-10-02', readable:true},
+    {id:'d', file:'IMG_4471.jpg', label:'Phone photo, too dark to read', name:'', address:false, issued:'', readable:false}
+  ];
+  var GUIDE = {
+    'Registration certificate':'Germany: Meldebescheinigung issued in the last 3 months. It must show your full name and current address.',
+    'Utility bill':'Issued in the last 3 months, in your name, with the address. Online copies are fine.',
+    'Bank statement':'A statement from a bank in your country of residence, in your full name, with your address. Initials are not accepted.',
+    'Rental contract':'The signed contract with your full name, address and start date.'
+  };
+  var OB_STEPS = ['Identity verified','Personal details','Address proof','Tax details','Account opened'];
+  var WD_STEPS = [
+    {t:'Requested', d:'Mon 15 Dec, 09:12'},
+    {t:'Sale executed', d:'Mon 15 Dec, 09:14'},
+    {t:'Waiting for settlement', d:'Settles Wed 17 Dec'},
+    {t:'Sent to your bank', d:'Thu 18 Dec'},
+    {t:'Arrives', d:'Expected Thu 18 Dec'}
+  ];
+  var DEFAULT = {tab:'status', ob:'needsdoc', wd:2, docType:'Registration certificate', last:null, whyOpen:false, notify:false, notifyWd:false, chat:[], escalated:null, solved:false};
+  var S = JSON.parse(JSON.stringify(DEFAULT));
+  var screen = document.getElementById('screen'), tabsEl = document.getElementById('tabs'), composer = document.getElementById('composer'), input = document.getElementById('chat-input'), phone = document.getElementById('phone');
+  var busy = false, ctrl = null;
+
+  function h(tag, attrs, kids){
+    var el = document.createElement(tag);
+    for (var k in (attrs||{})){
+      var v = attrs[k];
+      if (k==='class') el.className = v;
+      else if (k==='text') el.textContent = v;
+      else if (k.slice(0,2)==='on') el.addEventListener(k.slice(2), v);
+      else if (v===true) el.setAttribute(k,'');
+      else if (v!==false && v!=null) el.setAttribute(k,v);
+    }
+    (kids||[]).forEach(function(c){ if (c==null) return; el.appendChild(typeof c==='string'? document.createTextNode(c): c); });
+    return el;
+  }
+  function svg(path){ var s = document.createElementNS('http://www.w3.org/2000/svg','svg'); s.setAttribute('viewBox','0 0 24 24'); s.setAttribute('fill','none'); s.setAttribute('stroke','currentColor'); s.setAttribute('stroke-width','2.4'); s.setAttribute('stroke-linecap','round'); s.setAttribute('stroke-linejoin','round'); var p = document.createElementNS('http://www.w3.org/2000/svg','path'); p.setAttribute('d',path); s.appendChild(p); return s; }
+  var CHECK = 'M5 12.5l4.5 4.5L19 7.5';
+  function toast(msg){ var t = h('div',{class:'toast',role:'status',text:msg}); phone.appendChild(t); setTimeout(function(){ t.remove(); }, 2600); }
+  function save(){ try{ window.claude && window.claude.hot && window.claude.hot.snapshot(function(){ return JSON.parse(JSON.stringify(S)); }); }catch(e){} }
+
+  /* ---- pure logic ---- */
+  function daysOld(iso){ return Math.round((TODAY - new Date(iso+'T00:00:00')) / 86400000); }
+  function norm(n){ return n.toLowerCase().replace(/\s+/g,' ').trim(); }
+  function runCheck(sample){
+    var c = [];
+    c.push({k:'readable', ok:sample.readable, ok_t:'Readable', bad_t:'We cannot read this file'});
+    if (!sample.readable) return {sample:sample, checks:c, problem:{title:'We cannot read this photo.', body:'Take it again in daylight, flat on a table, with all four corners in the frame. A PDF from the issuing office also works.', fix:['Retake photo','Choose a PDF']}};
+    c.push({k:'address', ok:sample.address, ok_t:'Address found', bad_t:'No address found'});
+    var age = daysOld(sample.issued);
+    var recent = age <= 90;
+    c.push({k:'date', ok:recent, ok_t:'Issued '+sample.issued.split('-').reverse().join('.')+', recent', bad_t:'Issued '+age+' days ago, older than 90 days'});
+    var nameOk = norm(sample.name) === norm(ID_NAME);
+    c.push({k:'name', ok:nameOk, ok_t:'Name matches your ID', bad_t:'Name differs from your ID'});
+    var problem = null;
+    if (!nameOk) problem = {title:'Your ID says '+ID_NAME+'.', body:'This document says '+sample.name+'. Add one that shows your full name, or confirm that this is you.', fix:['Upload another','Confirm it is me']};
+    else if (!recent) problem = {title:'This document is too old.', body:'It was issued '+age+' days ago. We need one from the last 90 days. A new Meldebescheinigung is usually available online from your city.', fix:['Upload another']};
+    return {sample:sample, checks:c, problem:problem};
+  }
+  function caseData(){
+    var obLabel = {needsdoc:'Waiting for your address document', review:'Address proof in review by Scalable', tax:'Waiting for your tax details', open:'Account open'}[S.ob];
+    return {
+      reference:'SC-48213', customerFirstName:'Meet',
+      onboarding:{state:S.ob, summary:obLabel, steps:OB_STEPS, expectedNextChange: S.ob==='review' ? 'Thu 18 Dec' : null},
+      lastDocumentCheck: S.last ? {file:S.last.sample.file, passed: !S.last.problem, problem: S.last.problem ? S.last.problem.title+' '+S.last.problem.body : null} : null,
+      withdrawal:{amountEur:2000, toAccountEndingIn:'4411', currentStep:WD_STEPS[S.wd].t, timeline:WD_STEPS.map(function(s,i){ return {step:s.t, when:s.d, status: i<S.wd?'done': i===S.wd?'current':'upcoming'}; }), whyItTakesTime:'Securities sales settle after trading days. The money is sent as soon as settlement completes.', expectedArrival:'Thu 18 Dec'},
+      today:'Wed 16 Dec 2026'
+    };
+  }
+
+  /* ---- views ---- */
+  function viewStatus(){
+    var cur = {needsdoc:2, review:2, tax:3, open:4}[S.ob];
+    var title = {needsdoc:'One thing left from you', review:'Almost there', tax:'Nearly done', open:'Your account is open'}[S.ob];
+    var sub = {needsdoc:'Add a proof of address to continue.', review:'Scalable is reviewing your address proof.', tax:'Add your tax details. It takes about 2 minutes.', open:'You can invest now.'}[S.ob];
+    var bar = h('div',{class:'bar'}, OB_STEPS.map(function(_,i){ return h('i',{class: S.ob==='open'||i<cur ? 'done' : i===cur ? 'now' : ''}); }));
+    var tl = h('ul',{class:'tl'}, OB_STEPS.map(function(s,i){
+      var st = (S.ob==='open'||i<cur) ? 'done' : i===cur ? 'now' : 'todo';
+      var note = i<2 ? 'Mon 15 Dec' : st==='done' ? 'Done' : st==='now' ? (S.ob==='needsdoc' ? 'Needs your document' : S.ob==='review' ? 'In review by Scalable' : 'Needs your tax details') : i===3 ? 'Next, takes about 2 min' : 'Then you can invest';
+      var li = h('li',{class:st},[ h('span',{class:'dot'}, st==='done'?[svg(CHECK)]:[]), h('div',{},[h('b',{text:s}), h('small',{text:note})]), (st==='now' && S.ob==='review') ? h('span',{class:'pill',text:'Expected Thu 18 Dec'}) : null ]);
+      return li;
+    }));
+    var kids = [ h('div',{class:'eyebrow',text:'Account opening'}), h('h1',{class:'title',text:title}), h('p',{class:'sub',text:sub}), bar, h('div',{class:'stepn',text:'Step '+(S.ob==='open'?5:cur+1)+' of 5'}), h('div',{class:'card'},[tl]) ];
+    if (S.ob==='review' && S.last){
+      kids.push(h('div',{class:'card plain'},[ h('b',{text:'What we checked on your document'}), checkList(S.last.checks) ]));
+    }
+    if (S.ob==='needsdoc') kids.push(h('button',{class:'btn',type:'button',text:'Add proof of address',onclick:function(){ go('check'); }}));
+    if (S.ob==='tax') kids.push(h('button',{class:'btn',type:'button',text:'Add tax details',onclick:function(){ toast('Concept only. Use the demo button to continue.'); }}));
+    if (S.ob==='open') kids.push(h('button',{class:'btn',type:'button',text:'Set up your first savings plan',onclick:function(){ toast('Concept only.'); }}));
+    if (S.ob==='review') kids.push(h('button',{class:'btn',type:'button',text: S.notify?'We will notify you':'Notify me of updates',onclick:function(){ S.notify=!S.notify; render(); }}));
+    kids.push(h('button',{class:'link',type:'button',text:'Need help? We already have your case. Ref SC-48213',onclick:function(){ go('help'); }}));
+    return kids;
+  }
+  function checkList(checks){
+    return h('ul',{class:'checks'}, checks.map(function(c){ return h('li',{},[ h('span',{class:'ic '+(c.ok?'ok':(c.k==='name'||c.k==='date')?'warn':'bad'),text:c.ok?'✓':'!'}), c.ok?c.ok_t:c.bad_t ]); }));
+  }
+  function viewCheck(){
+    var kids = [ h('div',{class:'eyebrow',text:'Step 3 of 5'}), h('h1',{class:'title',text:'Proof of address'}), h('p',{class:'sub',text:'Pick a document. We check it before you send it.'}) ];
+    kids.push(h('div',{class:'chips',role:'group','aria-label':'Document type'}, Object.keys(GUIDE).map(function(t){ return h('button',{class:'chip',type:'button','aria-pressed':String(S.docType===t),text:t,onclick:function(){ S.docType=t; render(); }}); })));
+    kids.push(h('div',{class:'guide',text:GUIDE[S.docType]}));
+    kids.push(h('div',{class:'eyebrow',style:'margin-top:16px',text:'Try a sample file'}));
+    kids.push(h('div',{class:'files'}, SAMPLES.map(function(s){ return h('button',{class:'file',type:'button',onclick:function(){ S.last = runCheck(s); render(); }},[ svgDoc(), h('div',{},[ h('b',{text:s.file}), h('span',{text:s.label}) ]) ]); })));
+    if (S.last){
+      var p = S.last.problem;
+      var box = h('div',{class:'result '+(p?(p.title.indexOf('read')>-1?'bad':'warn'):'ok')},[ h('h3',{text:p?p.title:'This document looks good.'}), p?h('p',{class:'sub',style:'color:inherit',text:p.body}):h('p',{class:'sub',style:'color:inherit',text:'All checks passed. A reviewer at Scalable will still confirm it.'}), checkList(S.last.checks) ]);
+      kids.push(box);
+      if (p && p.fix.indexOf('Confirm it is me')>-1) kids.push(h('button',{class:'btn alt',type:'button',text:'Confirm it is me',onclick:function(){ S.last.problem=null; S.last.checks.forEach(function(c){ if(c.k==='name'){ c.ok=true; c.ok_t='Name confirmed by you, a reviewer will verify'; } }); render(); }}));
+    }
+    var ready = S.last && !S.last.problem;
+    kids.push(h('button',{class:'btn',type:'button',text:'Submit for review',disabled:!ready,onclick:function(){ if(!ready) return; S.ob='review'; S.tab='status'; toast('Submitted. Expected Thu 18 Dec.'); render(); }}));
+    kids.push(h('p',{class:'sub',style:'text-align:center;font-size:13px;margin-top:10px',text:'After you submit, you can follow every step.'}));
+    return kids;
+  }
+  function svgDoc(){ var w = h('span',{style:'color:var(--accent);width:28px;height:28px;flex:none'}); w.appendChild(svg('M7 3h7l5 5v13H7zM14 3v5h5')); return w; }
+  function viewWithdrawal(){
+    var cur = S.wd;
+    var tl = h('ul',{class:'tl'}, WD_STEPS.map(function(s,i){
+      var st = i<cur?'done': i===cur?'now':'todo';
+      return h('li',{class:st},[ h('span',{class:'dot'}, st==='done'?[svg(CHECK)]:[]), h('div',{},[h('b',{text:s.t}), h('small',{text:s.d})]), null ]);
+    }));
+    var done = cur>=4;
+    var kids = [ h('div',{class:'eyebrow',text:'Withdrawal'}), h('div',{class:'amount',text:'EUR 2,000.00'}), h('p',{class:'sub',text:'To your bank account ending 4411'}), h('div',{style:'margin-top:10px'},[ h('span',{class:'pill'+(done?' ok':''),text:done?'Arrived':'In progress'}) ]), h('div',{class:'card'},[tl]) ];
+    kids.push(h('div',{class:'card plain'},[
+      h('button',{class:'why',type:'button','aria-expanded':String(S.whyOpen),onclick:function(){ S.whyOpen=!S.whyOpen; render(); }},[ h('span',{text:'Why does this take time?'}), h('span',{text:S.whyOpen?'−':'+'}) ]),
+      S.whyOpen ? h('p',{class:'sub',style:'margin-top:8px',text:'Securities sales settle after trading days. Your money moves as soon as settlement completes.'}) : null
+    ]));
+    kids.push(h('button',{class:'btn',type:'button',text:S.notifyWd?'We will notify you':'Notify me when it arrives',onclick:function(){ S.notifyWd=!S.notifyWd; render(); }}));
+    kids.push(h('button',{class:'link',type:'button',text:'Something wrong? Ask about this withdrawal',onclick:function(){ go('help'); }}));
+    return kids;
+  }
+  function viewHelp(){
+    var kids = [ h('div',{class:'eyebrow',text:'Help with'}), h('h1',{class:'title',style:'font-size:24px',text:'Your account and withdrawal'}), h('span',{class:'pill ok',text:'Case SC-48213 attached'}) ];
+    var chat = h('div',{class:'chat',id:'chat','aria-live':'polite'});
+    if (!S.chat.length){
+      chat.appendChild(h('div',{class:'msg bot',text:'Hi Meet. I can see your account opening and your EUR 2,000 withdrawal. What would you like to know?'}));
+    }
+    S.chat.forEach(function(m){
+      chat.appendChild(h('div',{class:'msg '+(m.role==='user'?'me':'bot'),text:m.content}));
+      if (m.src) chat.appendChild(h('div',{class:'src',text:m.src}));
+    });
+    kids.push(chat);
+    if (!S.escalated){
+      kids.push(h('div',{class:'quick'}, ['Where is my withdrawal?','What is happening with my account?','It is late or wrong'].map(function(q){ return h('button',{class:'chip',type:'button',text:q,disabled:busy,onclick:function(){ send(q); }}); })));
+    }
+    if (S.escalated) kids.push(caseCard());
+    return kids;
+  }
+  function caseCard(){
+    var e = S.escalated;
+    var ctx = ['Your identity check and personal details, both done on Mon 15 Dec','Account opening: '+caseData().onboarding.summary,'Withdrawal EUR 2,000: '+WD_STEPS[S.wd].t,'The document check result: '+(S.last? (S.last.problem?'flagged':'passed') : 'no document added yet'),'This conversation, so you do not repeat yourself'];
+    return h('div',{class:'case'},[
+      h('div',{style:'display:flex;justify-content:space-between;align-items:center'},[ h('b',{text:'Case SC-48213'}), h('span',{class:'pill '+(S.solved?'ok':'ok'),text:S.solved?'Solved':'Open'}) ]),
+      h('p',{class:'sub',style:'margin-top:6px',text:S.solved?'Thanks for confirming. This case is closed.':'Specialist reply within [SLA] hours. This case stays open until you confirm it is solved.'}),
+      e.reason ? h('p',{class:'sub',style:'margin-top:6px;font-size:13px',text:'Reason passed on: '+e.reason}) : null,
+      h('div',{class:'eyebrow',style:'margin-top:12px',text:'What the specialist sees'}),
+      h('ul',{},ctx.map(function(c){ return h('li',{text:c}); })),
+      S.solved?null:h('div',{style:'display:flex;gap:8px;flex-wrap:wrap'},[ h('button',{class:'btn sm',type:'button',text:'Request a callback',onclick:function(){ toast('Callback requested (concept).'); }}), h('button',{class:'btn alt sm',type:'button',text:'Mark as solved',onclick:function(){ S.solved=true; render(); }}) ])
+    ]);
+  }
+
+  /* ---- assistant ---- */
+  var INSTR = 'You are the help assistant inside a broker app, in a concept prototype. Answer only from the case data given by the get_case tool, which you must call before answering a question about status. Write in plain English, at most three short sentences, no markdown, no emoji. Do not give investment advice and do not invent dates, reasons or fees. If the customer says something is late or wrong, is upset, asks for a person, or the case data cannot answer the question, call the escalate tool with a short reason, then tell the customer that a specialist has the full case so they do not need to repeat anything.';
+  function fallback(text){
+    var t = text.toLowerCase();
+    var cd = caseData();
+    if (/late|wrong|person|human|agent|specialist|complain|problem/.test(t)) return {text:'Sorry about that. I passed your case to a specialist with all the details, so you do not need to repeat anything.', escalate:'Customer says something is late or wrong'};
+    if (/withdraw|money|arrive|transfer|bank/.test(t)) return {text:'Your EUR 2,000 withdrawal is at "'+cd.withdrawal.currentStep+'". It is expected to arrive on '+cd.withdrawal.expectedArrival+'.'};
+    if (/account|document|address|proof|reject|open|verify|status/.test(t)) return {text: S.ob==='needsdoc' ? 'We are waiting for your proof of address. Use the Check tab and we will tell you if anything is wrong before you submit.' : S.ob==='review' ? 'Your address proof is in review by Scalable. The next change is expected on Thu 18 Dec.' : S.ob==='tax' ? 'Only your tax details are left. It takes about 2 minutes.' : 'Your account is open.'};
+    return {text:'I can answer questions about your account opening and your withdrawal. If you want a person, say so and I will pass on your case.'};
+  }
+  function escalate(reason){ if (!S.escalated){ S.escalated = {reason:reason||''}; S.solved=false; } return {ok:true, reference:'SC-48213', replyWithin:'[SLA] hours'}; }
+  function send(text){
+    text = (text||'').trim(); if (!text || busy) return;
+    S.chat.push({role:'user', content:text});
+    busy = true; var bot = {role:'assistant', content:'', src:''}; S.chat.push(bot); render();
+    var node = document.querySelectorAll('#chat .msg.bot'); node = node[node.length-1]; node.textContent = '…';
+    var history = []; var first = true;
+    S.chat.slice(0,-1).forEach(function(m){ if (m.role==='user'){ history.push({role:'user', content:(first? INSTR+'\n\nCustomer: ' : '')+m.content}); first=false; } else if (m.content) history.push({role:'assistant', content:m.content}); });
+    var done = function(txt, src){ bot.content = txt; bot.src = src; busy = false; render(); save(); };
+    var useFallback = function(){ var f = fallback(text); if (f.escalate) escalate(f.escalate); done(f.text, 'Rule-based demo answer. Inside claude.ai this chat answers with Claude.'); };
+    var ready = window.claude && window.claude.use ? window.claude.use('sample') : Promise.resolve(null);
+    ready.then(function(sample){
+      if (!sample) return useFallback();
+      ctrl = new AbortController();
+      return sample(history, {
+        modelTier:'quick', cache:false, signal:ctrl.signal,
+        onText:function(o){ node.textContent = o.text; },
+        tools:[
+          {name:'get_case', description:'Returns the customer\'s current case data: onboarding state, last document check, and withdrawal timeline.', inputSchema:{type:'object',properties:{}}, execute:function(){ return caseData(); }},
+          {name:'escalate', description:'Hands the case to a human specialist with the full case attached.', inputSchema:{type:'object',properties:{reason:{type:'string'}},required:['reason']}, execute:function(i){ return escalate(i && i.reason); }}
+        ]
+      }).then(function(r){ done((r && r.text) || 'I could not answer that. A specialist can help.', 'Answered by Claude from this case\'s data only.'); });
+    }).catch(function(err){
+      if (err && err.code==='rate_limited'){ done('Too many requests right now. Please try again in a moment.', ''); }
+      else useFallback();
+    });
+  }
+
+  /* ---- shell ---- */
+  var TABS = [
+    {id:'status', label:'Status', icon:'M12 3a9 9 0 100 18 9 9 0 000-18zM8 12.5l3 3 5-6'},
+    {id:'check', label:'Check', icon:'M7 3h7l5 5v13H7zM14 3v5h5M10 15l2 2 3-4'},
+    {id:'withdrawal', label:'Withdrawal', icon:'M4 8h16M4 8l3-4M4 8l3 4M20 16H4M20 16l-3-4M20 16l-3 4'},
+    {id:'help', label:'Help', icon:'M4 5h16v11H9l-5 4z'}
+  ];
+  function go(t){ if (S.tab!==t) screen.scrollTop=0; S.tab=t; render(); save(); }
+  function render(){
+    tabsEl.innerHTML = '';
+    TABS.forEach(function(t){ var b = h('button',{class:'tab',type:'button',role:'tab','aria-selected':String(S.tab===t.id),onclick:function(){ go(t.id); }},[ svg(t.icon), t.label ]); tabsEl.appendChild(b); });
+    var views = {status:viewStatus, check:viewCheck, withdrawal:viewWithdrawal, help:viewHelp};
+    var top = screen.scrollTop;
+    if (render.last !== S.tab) top = 0;
+    render.last = S.tab;
+    screen.innerHTML = '';
+    views[S.tab]().forEach(function(k){ if(k) screen.appendChild(k); });
+    composer.hidden = S.tab!=='help' || !!S.solved;
+    input.disabled = busy;
+    if (S.tab==='help'){ screen.scrollTop = screen.scrollHeight; } else { screen.scrollTop = top; }
+    save();
+  }
+  composer.addEventListener('submit', function(e){ e.preventDefault(); var v = input.value; input.value=''; send(v); });
+  document.getElementById('adv-onb').addEventListener('click', function(){
+    if (S.ob==='needsdoc'){ toast('Submit a document in the Check tab first.'); go('check'); return; }
+    S.ob = S.ob==='review' ? 'tax' : 'open'; S.tab='status'; render();
+  });
+  document.getElementById('adv-wd').addEventListener('click', function(){ if (S.wd<4) S.wd++; S.tab='withdrawal'; render(); });
+  document.getElementById('reset').addEventListener('click', function(){ if (ctrl) try{ ctrl.abort(); }catch(e){} busy=false; S = JSON.parse(JSON.stringify(DEFAULT)); render(); });
+
+  function boot(d){ if (d && d.tab){ S = Object.assign(JSON.parse(JSON.stringify(DEFAULT)), d); S.chat = (S.chat||[]).filter(function(m){ return m.content; }); } render(); }
+  if (window.claude && window.claude.hot && window.claude.hot.ready) window.claude.hot.ready(boot); else boot(null);
+
+  /* checks for the pure logic, silent unless something is off */
+  try{
+    console.assert(runCheck(SAMPLES[0]).problem && /M\. Shah/.test(runCheck(SAMPLES[0]).problem.body), 'initials should mismatch');
+    console.assert(!runCheck(SAMPLES[1]).problem, 'full name should pass');
+    console.assert(/old/.test(runCheck(SAMPLES[2]).problem.title), 'old bill should fail');
+    console.assert(/read/.test(runCheck(SAMPLES[3]).problem.title), 'unreadable should fail');
+  }catch(e){}
+})();
+</script>
+</body>
+</html>
